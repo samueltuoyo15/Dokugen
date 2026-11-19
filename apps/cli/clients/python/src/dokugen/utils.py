@@ -896,10 +896,12 @@ def scan_files(root_dir):
             if os.path.islink(full_path):
                 continue
             should_ignore = False
-            for pattern in ignore_files:
-                if matches_ignore_pattern(filename, pattern):
-                    should_ignore = True
-                    break
+            is_env_example = filename.lower() == ".env.example"
+            if not is_env_example:
+                for pattern in ignore_files:
+                    if matches_ignore_pattern(filename, pattern):
+                        should_ignore = True
+                        break
 
             if should_ignore:
                 continue
@@ -911,7 +913,7 @@ def scan_files(root_dir):
             except Exception:
                 continue
 
-            if gitignore_spec and gitignore_spec.match_file(rel_file_path):
+            if gitignore_spec and gitignore_spec.match_file(rel_file_path) and not is_env_example:
                 continue
 
             found_files.append(rel_file_path)

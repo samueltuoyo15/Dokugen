@@ -195,7 +195,7 @@ export function buildUserPrompt(
              - 401: [Error description]
            - Include authentication requirements
            - Document request/response schemas
-           - List all environment variables needed
+           - List all environment variables needed. If a .env.example file is provided, derive the variable names, default values, and comments directly from it.
           `
             : "<!-- SKIP SECTION: User opted out of API Documentation. DO NOT ADD THIS SECTION. -->"
         }

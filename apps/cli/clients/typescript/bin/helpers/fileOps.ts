@@ -329,10 +329,13 @@ export const scanFiles = async (dir: string): Promise<string[]> => {
           }
         } else {
           let shouldIgnore = false;
-          for (const pattern of ignoreFiles) {
-            if (matchesIgnorePattern(file, pattern)) {
-              shouldIgnore = true;
-              break;
+          const isEnvExample = file.toLowerCase() === ".env.example";
+          if (!isEnvExample) {
+            for (const pattern of ignoreFiles) {
+              if (matchesIgnorePattern(file, pattern)) {
+                shouldIgnore = true;
+                break;
+              }
             }
           }
           if (!shouldIgnore && stat.size < 150 * 1024) {
@@ -356,7 +359,7 @@ export const scanFiles = async (dir: string): Promise<string[]> => {
       maxBuffer: 10 * 1024 * 1024,
     });
     const ignored = new Set((checkIgnored.stdout || "").split("\0").filter(Boolean));
-    return results.filter((file) => !ignored.has(file));
+    return results.filter((file) => !ignored.has(file) || path.basename(file).toLowerCase() === ".env.example");
   }
 
   return results;

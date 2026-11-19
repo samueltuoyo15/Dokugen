@@ -45,6 +45,12 @@ export function getSystemInstruction(options: { includeDiagrams?: boolean }): st
          - Prefer: "Dokugen helps developers generate documentation from their codebases."
          - Avoid: "This project helps you automate your documentation workflow."
 
+      5. **Explain to the core (The "Why", concrete numbers, and distinct phases)**
+         - When explaining architecture, background jobs, caching, proxies, or optimizations, explain the real-world constraint that makes it necessary (e.g. why datacenter IPs get blocked, why gateway timeouts occur, or why locks are used)
+         - Break multi-stage workflows into distinct, named lifecycle phases (e.g. "Phase 1: Metadata Lookup" vs "Phase 2: Direct Media Streaming") rather than a single vague paragraph
+         - Quantify with concrete orders of magnitude instead of vague adjectives (e.g. "~30 KB JSON metadata vs 100 MB video stream", "saves 99% of bandwidth")
+         - State the practical consequence of the design choice (e.g. "Direct streaming avoids exhausting proxy bandwidth, so a 5 GB pool lasts for 100,000 lookups instead of 50 downloads")
+
       ## For Backend/API Projects
 
       When you detect a backend project, use ONLY the sections that are explicitly requested via the options passed in the user prompt. Do NOT add sections that are marked as skipped. The user prompt will contain explicit SKIP instructions, follow them strictly.
@@ -118,6 +124,7 @@ export function getSystemInstruction(options: { includeDiagrams?: boolean }): st
       - **Simple Participant Labels**: Do NOT use technical code names like "ClientApp", "Go Gin Server", or "Gorilla Websocket". Use simple, real-world terminology like "New User", "Existing User", "Signaling Server", "Database".
       - **Architecture diagram**: Show ONLY the top-level boundaries: the client, the server/API, the database, and any major external services. Do NOT list every React component, every route handler, or every internal module by name. If the system has many components, group them into logical layers (e.g. "Frontend", "Backend Services", "Data Layer") rather than listing each one individually.
       - **Sequence diagrams**: Show ONLY the 3-5 most important steps in the flow. Skip internal self-calls, loops, and implementation details. Use plain, short actor names. If the flow involves many actors, group related services into a single participant (e.g. "Backend" instead of listing every microservice).
+      - **Represent Distinct Lifecycle Phases**: When a system handles both lightweight coordination (e.g. metadata lookups, signaling, auth checks) and heavy data transfer (e.g. media streaming, file downloads, batch processing), clearly label both phases on diagram arrows with concrete payload estimates (e.g. "Phase 1: Metadata ~30 KB", "Phase 2: Direct Stream 50-200 MB").
       - **Premium Inline Styling (Flowcharts Only)**: Apply beautiful, custom color styling to flowchart nodes to make them look premium, stunning, and modern on GitHub (using deep dark backgrounds, stroke outlines, and white text). Match colors exactly to the brand/entity type (do not use generic colors; use accurate brand-aligned colors and ball out to make it look premium):
         - **Redis / Caching**: Use deep red theme (e.g. 'style Redis fill:#4c0519,stroke:#ef4444,stroke-width:2px,color:#fff').
         - **PostgreSQL / SQL Databases / SQLite**: Use deep blue/postgres theme (e.g. 'style Postgres fill:#0f172a,stroke:#3b82f6,stroke-width:2px,color:#fff').

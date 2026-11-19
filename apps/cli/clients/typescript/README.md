@@ -111,6 +111,7 @@ dokugen changelog --model google/gemini-3.1-flash-lite
 - **CHANGELOG Generator**: Automatically builds and prepends release notes by parsing your Git commit history since the last release tag.
 - **AI-Powered Commits**: Automatic staging and conventional commit message generation via Google Gemini, keeps your commit history clean and consistent.
 - **Compressed Uploads**: Efficiently packages codebases with 70–90% upload size compression to support analyzing larger projects without hitting API size limits.
+- **Safe Environment Template Inspection**: Securely reads `.env.example` to extract accurate environment variable requirements and defaults for your documentation, while strictly ignoring `.env*` secret files.
 - **Language & Framework Agnostic**: Works out of the box with any programming language or framework (JavaScript, TypeScript, Python, Rust, Go, Java, PHP, C++, Django, React, etc.). You don't need Node.js or Python to be your codebase's main language; you can simply install Dokugen globally using Node (`npm`/`pnpm`/`yarn`) or Python (`pip`/`uv`), and run it in any directory.
 - **Custom Templates**: Use any public GitHub README as a structural template for your generated docs.
 

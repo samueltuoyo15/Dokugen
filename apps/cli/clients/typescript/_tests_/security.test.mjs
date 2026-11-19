@@ -10,7 +10,7 @@ test("secret filename matching is case-insensitive", () => {
   assert.equal(matchesIgnorePattern("SERVICE-ACCOUNT-PROD.JSON", "service-account*.json"), true);
 });
 
-test("scanner skips secrets and symlinks", async () => {
+test("scanner skips secrets and symlinks but includes .env.example", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "dokugen-scan-"));
   const outside = await mkdtemp(path.join(os.tmpdir(), "dokugen-outside-"));
 
@@ -18,11 +18,14 @@ test("scanner skips secrets and symlinks", async () => {
     await mkdir(path.join(root, "src"));
     await writeFile(path.join(root, "src", "safe.ts"), "export const safe = true;\n");
     await writeFile(path.join(root, ".env.staging"), "SECRET=value\n");
+    await writeFile(path.join(root, ".env"), "SECRET=value\n");
+    await writeFile(path.join(root, ".env.local"), "SECRET=value\n");
+    await writeFile(path.join(root, ".env.example"), "PORT=3000\n");
     await writeFile(path.join(outside, "secret.txt"), "outside\n");
     await symlink(path.join(outside, "secret.txt"), path.join(root, "linked-secret.txt"));
 
     const files = await scanFiles(root);
-    assert.deepEqual(files, [path.join("src", "safe.ts")]);
+    assert.deepEqual(files.sort(), [".env.example", path.join("src", "safe.ts")].sort());
   } finally {
     await rm(root, { recursive: true, force: true });
     await rm(outside, { recursive: true, force: true });
