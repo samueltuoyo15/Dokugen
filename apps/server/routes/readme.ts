@@ -1,4 +1,5 @@
 import { Router, type Request, type Response } from "express";
+import type { ChatCompletionCreateParamsStreaming } from "openai/resources/chat/completions";
 import { v4 as uuidv4 } from "uuid";
 import { fetchGitHubReadme } from "../lib/fetchGitHubReadme";
 import { createOpenAIClient, getModelName } from "../lib/openaiClient";
@@ -9,14 +10,29 @@ import { getSystemInstruction } from "../prompts/systemInstruction";
 import { buildUserPrompt } from "../prompts/userPrompt";
 import logger from "../utils/logger";
 
+type ReadmeCompletionParams = ChatCompletionCreateParamsStreaming & {
+  enable_thinking?: boolean;
+};
+
+const SSE_KEEP_ALIVE_INTERVAL_MS = 15_000;
+
 const router = Router();
 
 router.post("/generate-readme", async (req: Request, res: Response): Promise<void> => {
   const controller = new AbortController();
   let clientDisconnected = false;
+  let keepAliveTimer: ReturnType<typeof setInterval> | null = null;
+
+  const stopKeepAlive = (): void => {
+    if (keepAliveTimer) {
+      clearInterval(keepAliveTimer);
+      keepAliveTimer = null;
+    }
+  };
 
   req.on("close", () => {
     clientDisconnected = true;
+    stopKeepAlive();
     controller.abort();
     logger.warn("Client disconnected during README generation. Aborted request.");
   });
@@ -101,23 +117,31 @@ router.post("/generate-readme", async (req: Request, res: Response): Promise<voi
 
     const openai = await createOpenAIClient();
 
-    const stream = await openai.chat.completions.create(
-      {
-        model: modelName,
-        messages: [
-          { role: "system", content: systemInstruction },
-          { role: "user", content: userPrompt },
-        ],
-        stream: true,
-      },
-      {
-        signal: controller.signal,
-      },
-    );
-
     res.setHeader("Content-Type", "text/event-stream");
     res.setHeader("Cache-Control", "no-cache");
     res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
+    res.flushHeaders();
+
+    keepAliveTimer = setInterval(() => {
+      if (!clientDisconnected && !res.writableEnded) {
+        res.write(": keep-alive\n\n");
+      }
+    }, SSE_KEEP_ALIVE_INTERVAL_MS);
+
+    const completionParams: ReadmeCompletionParams = {
+      model: modelName,
+      messages: [
+        { role: "system", content: systemInstruction },
+        { role: "user", content: userPrompt },
+      ],
+      stream: true,
+      ...(modelName.toLowerCase().includes("qwen") ? { enable_thinking: false } : {}),
+    };
+
+    const stream = await openai.chat.completions.create(completionParams, {
+      signal: controller.signal,
+    });
 
     let isFirstText = true;
     let initialBuffer = "";
@@ -145,12 +169,14 @@ router.post("/generate-readme", async (req: Request, res: Response): Promise<voi
     }
 
     if (!clientDisconnected) {
+      stopKeepAlive();
       res.end();
       logger.info("README generated successfully");
       const finalUsageType = rawExistingReadme ? "update" : "readme";
       trackUser({ ...verifiedUser, id, osInfo, opted_out }, finalUsageType).catch(() => {});
     }
   } catch (error: unknown) {
+    stopKeepAlive();
     const errorObj = error as { name?: string; message?: string };
     if (errorObj.name === "AbortError" || errorObj.name === "APIUserAbortError") {
       logger.info("Request successfully aborted after client disconnect.");
