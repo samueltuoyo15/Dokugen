@@ -2,7 +2,6 @@ import os
 import sys
 import json
 import platform
-import requests
 import questionary
 import webbrowser
 import subprocess
@@ -134,18 +133,21 @@ def ask_social_handles():
         return {}
 
 
-def prompt_myhappr():
+DONATION_URL = "https://myhappr.com/sub-pages/dokugen?utm_source=dokugen&utm_medium=cli&utm_campaign=donate_prompt"
+
+
+def prompt_support_dokugen():
+    """Prompts the user to donate and help fund Dokugen's AI API credits."""
     try:
         console.print("")
-        project_name = os.path.basename(os.getcwd())
         raw_username = utils.get_user_info().get("username", "developer")
         import re
         username = re.sub(r'\d+', '', raw_username)
 
         answer = questionary.select(
-            f"Set up donations for {project_name}, {username}?",
+            f"Dokugen is free, but AI API costs are real. Donate to help keep it running, {username}?",
             choices=[
-                questionary.Choice("Set up a funding page on myhappr (opens browser)", value="yes"),
+                questionary.Choice("Donate to Dokugen (opens browser)", value="yes"),
                 questionary.Choice("Maybe later", value="no")
             ]
         ).ask()
@@ -153,26 +155,8 @@ def prompt_myhappr():
         if answer is None or answer == "no":
             return
 
-        uri = None
-        max_retries = 3
-        with utils.create_ticking_spinner("Opening myhappr...") as spinner:
-            for attempt in range(1, max_retries + 1):
-                try:
-                    res = requests.get("https://api.myhappr.com/api/v1/auth/google-auth", timeout=5)
-                    if res.status_code == 200:
-                        data = res.json()
-                        uri = data.get("data", {}).get("uri")
-                        if uri:
-                            break
-                except Exception:
-                    if attempt == max_retries:
-                        break
-
-        if uri:
-            console.print("[green]Browser opened. Make sure to complete account setup on myhappr.[/green]")
-            open_browser(uri)
-        else:
-            console.print("[yellow]Something went wrong connecting to myhappr. Please try again later.[/yellow]")
+        console.print("[green]Thank you! Opened the Dokugen donation page in your browser.[/green]")
+        open_browser(DONATION_URL)
     except Exception:
         pass
 
@@ -317,8 +301,8 @@ def generate_readme_remote(project_type, project_files, project_dir, existing_re
 
         elapsed_str = utils.format_elapsed_time(start_time)
         console.print(f"\n[green]README.md created successfully in {elapsed_str}[/green]")
-        console.print("[cyan]\nYou like what you see? Support Dokugen financially: [/cyan]"
-                      "[blue underline][link=https://myhappr.com/samueltuoyo?utm_source=dokugen&utm_medium=cli&utm_campaign=readme_success]https://myhappr.com/samueltuoyo[/link][/blue underline]"
+        console.print("[cyan]\nDokugen stays free thanks to donations. Help cover our AI costs: [/cyan]"
+                      "[blue underline][link=https://myhappr.com/sub-pages/dokugen?utm_source=dokugen&utm_medium=cli&utm_campaign=readme_success]https://myhappr.com/sub-pages/dokugen[/link][/blue underline]"
                       "[dim] (Ctrl+Click or Cmd+Click to follow link)[/dim]")
         utils.discard_readme_backup()
 
@@ -329,7 +313,7 @@ def generate_readme_remote(project_type, project_files, project_dir, existing_re
             new_cache_files[f] = utils.get_file_hash(file_path)
         utils.save_cache(project_dir, {"version": "1.0", "files": new_cache_files})
 
-        prompt_myhappr()
+        prompt_support_dokugen()
 
         return readme_path
 

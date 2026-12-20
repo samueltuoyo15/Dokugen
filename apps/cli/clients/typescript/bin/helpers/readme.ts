@@ -86,49 +86,27 @@ function openBrowser(url: string): void {
   }
 }
 
-async function promptMyhappr(): Promise<void> {
+const DONATION_URL = "https://myhappr.com/sub-pages/dokugen?utm_source=dokugen&utm_medium=cli&utm_campaign=donate_prompt";
+
+/** Prompts the user to donate and help fund Dokugen's AI API credits. */
+async function promptSupportDokugen(): Promise<void> {
   try {
     console.log("");
-    const projectName = path.basename(process.cwd());
     const rawUsername = getUserInfo()?.username || "developer";
     const username = rawUsername.replace(/\d+/g, "");
 
     const action = await select({
-      message: chalk.cyan(`Set up donations for ${projectName}, ${username}?`),
+      message: chalk.cyan(`Dokugen is free, but AI API costs are real. Donate to help keep it running, ${username}?`),
       options: [
-        { value: "yes", label: "Set up a funding page on myhappr (opens browser)" },
+        { value: "yes", label: "Donate to Dokugen (opens browser)" },
         { value: "no", label: "Maybe later" },
       ],
     });
 
     if (isCancel(action) || action === "no") return;
 
-    const spinner = createSpinner("Opening myhappr...").start();
-    const MAX_RETRIES = 3;
-    let uri: string | null = null;
-
-    for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
-      try {
-        const res = await axios.get<{ data: { uri: string } }>("https://api.myhappr.com/api/v1/auth/google-auth", {
-          timeout: 5000,
-        });
-        uri = res.data?.data?.uri ?? null;
-        if (uri) break;
-      } catch {
-        if (attempt < MAX_RETRIES) continue;
-      }
-    }
-
-    if (uri) {
-      spinner.success({
-        text: chalk.green("Browser opened. Make sure to complete account setup on myhappr."),
-      });
-      openBrowser(uri);
-    } else {
-      spinner.error({
-        text: chalk.yellow("Something went wrong connecting to myhappr. Please try again later."),
-      });
-    }
+    console.log(chalk.green("Thank you! Opened the Dokugen donation page in your browser."));
+    openBrowser(DONATION_URL);
   } catch {}
 }
 
@@ -369,11 +347,11 @@ export const generateReadme = async (
             text: chalk.green(`\nREADME.md created successfully in ${timeString}`),
           });
           console.log(
-            chalk.cyan("\nYou like what you see? Support Dokugen financially: ") +
+            chalk.cyan("\nDokugen stays free thanks to donations. Help cover our AI costs: ") +
               chalk.blue.underline(
                 terminalLink(
-                  "https://myhappr.com/samueltuoyo",
-                  "https://myhappr.com/samueltuoyo?utm_source=dokugen&utm_medium=cli&utm_campaign=readme_success",
+                  "https://myhappr.com/sub-pages/dokugen",
+                  "https://myhappr.com/sub-pages/dokugen?utm_source=dokugen&utm_medium=cli&utm_campaign=readme_success",
                 ),
               ) +
               chalk.dim(" (Ctrl+Click or Cmd+Click to follow link)"),
@@ -388,7 +366,7 @@ export const generateReadme = async (
           }
           await saveCache(projectDir, { version: "1.0", files: newCacheFiles });
 
-          await promptMyhappr();
+          await promptSupportDokugen();
 
           resolve(readmePath);
         } else {

@@ -185,33 +185,51 @@ router.post("/generate-readme", async (req: Request, res: Response): Promise<voi
 
     logger.error(error, "Error generating readme");
 
-    const isRateLimitedOrOverloaded = (err: unknown): boolean => {
-      if (!err) return false;
+    const getErrText = (err: unknown): string => {
+      if (!err) return "";
       const errRecord = err as { message?: string };
-      const msg = typeof errRecord.message === "string" ? errRecord.message : JSON.stringify(err);
-      return (
-        msg.includes("429") ||
-        msg.includes("503") ||
-        msg.includes("RESOURCE_EXHAUSTED") ||
-        msg.includes("Insufficient Balance")
-      );
+      return typeof errRecord.message === "string" ? errRecord.message : JSON.stringify(err);
     };
 
+    const isInsufficientBalance = (err: unknown): boolean => {
+      if (!err) return false;
+      const errRecord = err as { status?: number };
+      const msg = getErrText(err);
+      return errRecord.status === 402 || msg.includes("Insufficient Balance") || msg.includes("insufficient_quota");
+    };
+
+    const isRateLimitedOrOverloaded = (err: unknown): boolean => {
+      if (!err) return false;
+      const msg = getErrText(err);
+      return msg.includes("429") || msg.includes("503") || msg.includes("RESOURCE_EXHAUSTED");
+    };
+
+    const creditsExhaustedMessage =
+      "Dokugen has temporarily run out of AI credits. Donate to help bring it back online: https://myhappr.com/sub-pages/dokugen";
+
     if (res.headersSent) {
-      const message = isRateLimitedOrOverloaded(error)
-        ? "The AI model is currently experiencing high demand or quota limits. Please try again."
-        : "An error occurred while generating the README.";
+      const message = isInsufficientBalance(error)
+        ? creditsExhaustedMessage
+        : isRateLimitedOrOverloaded(error)
+          ? "The AI model is currently experiencing high demand or quota limits. Please try again."
+          : "An error occurred while generating the README.";
       res.write(`data: ${JSON.stringify({ error: message })}\n\n`);
       res.end();
     } else {
       const isDecompressionLimit = errorObj.name === "RangeError" || errorObj.message?.includes("maxOutputLength");
-      res.status(isDecompressionLimit ? 413 : isRateLimitedOrOverloaded(error) ? 503 : 500).json({
-        error: isDecompressionLimit
-          ? "Payload too large after decompression (max 50 MB)"
+      const status = isDecompressionLimit
+        ? 413
+        : isInsufficientBalance(error) || isRateLimitedOrOverloaded(error)
+          ? 503
+          : 500;
+      const message = isDecompressionLimit
+        ? "Payload too large after decompression (max 50 MB)"
+        : isInsufficientBalance(error)
+          ? creditsExhaustedMessage
           : isRateLimitedOrOverloaded(error)
             ? "The AI model is currently experiencing high demand or quota limits. Please try again."
-            : "Error generating readme",
-      });
+            : "Error generating readme";
+      res.status(status).json({ error: message });
     }
   }
 });

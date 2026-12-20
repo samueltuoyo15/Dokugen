@@ -1,6 +1,6 @@
 {
   "name": "dokugen",
-  "version": "14.2.6",
+  "version": "14.2.7",
   "private": false,
   "main": "dist/bin/dokugen.mjs",
   "type": "module",

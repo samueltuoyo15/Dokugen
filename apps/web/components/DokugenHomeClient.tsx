@@ -12,6 +12,7 @@ import Highlights from "@/components/home/Highlights";
 import HowItHelps from "@/components/home/HowItHelps";
 import Navbar from "@/components/home/Navbar";
 import SearchResults from "@/components/home/SearchResults";
+import SupportGoalSection from "@/components/home/SupportGoalSection";
 import { searchableContent } from "@/lib/homeContent";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -61,8 +62,8 @@ export default function DokugenHomeClient() {
         <MetricsSection />
       </Container>
 
+      {!searchQuery && <SupportGoalSection />}
       {!searchQuery && <Faq />}
-
 
       <CtaBand starsCount={starsCount} />
       <Footer />
