@@ -36,7 +36,7 @@ interface SupportersApiResponse {
 }
 
 const GOAL_EMBED_URL =
-  "https://myhappr.com/embed/samueltuoyo/dokugen/goal?color=%235458F2&textColor=%23FFFFFF&font=Plus+Jakarta+Sans&theme=light&cardBg=%23F7F8FB&cardText=%2309090B";
+  "https://myhappr.com/embed/samueltuoyo/dokugen/goal?color=%23C4B4FF&textColor=%2309090B&font=Plus+Jakarta+Sans&theme=transparent&cardBg=%2309090b&cardText=%23FFFFFF";
 
 const SUPPORTERS_API_URL = "https://api.myhappr.com/api/v1/public/subpages/samueltuoyo/dokugen/supporters";
 
