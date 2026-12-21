@@ -87,7 +87,7 @@ function openBrowser(url: string): void {
 }
 
 const DONATION_URL =
-  "https://myhappr.com/sub-pages/dokugen?utm_source=dokugen&utm_medium=cli&utm_campaign=donate_prompt";
+  "https://myhappr.com/samueltuoyo/dokugen?utm_source=dokugen&utm_medium=cli&utm_campaign=donate_prompt";
 
 /** Prompts the user to donate and help fund Dokugen's AI API credits. */
 async function promptSupportDokugen(): Promise<void> {
@@ -356,8 +356,8 @@ export const generateReadme = async (
             chalk.cyan("\nDokugen stays free thanks to donations. Help cover our AI costs: ") +
               chalk.blue.underline(
                 terminalLink(
-                  "https://myhappr.com/sub-pages/dokugen",
-                  "https://myhappr.com/sub-pages/dokugen?utm_source=dokugen&utm_medium=cli&utm_campaign=readme_success",
+                  "https://myhappr.com/samueltuoyo/dokugen",
+                  "https://myhappr.com/samueltuoyo/dokugen?utm_source=dokugen&utm_medium=cli&utm_campaign=readme_success",
                 ),
               ) +
               chalk.dim(" (Ctrl+Click or Cmd+Click to follow link)"),

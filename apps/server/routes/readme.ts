@@ -114,15 +114,6 @@ router.post("/generate-readme", async (req: Request, res: Response): Promise<voi
       throw new Error("Model name is missing");
     }
     const modelName = getModelName(configuredModelName);
-    const isMaximoModel = modelName.toLowerCase().includes("maximo");
-
-    // Maximo's multimodal parser auto-fetches ![alt](https://...) URLs in text prompts and fails with 415 on SVGs (e.g. shields.io).
-    const finalSystemInstruction = isMaximoModel
-      ? `${systemInstruction}\nWhen outputting Markdown badges or images, always use standard ![alt](https://...) syntax.`
-      : systemInstruction;
-    const finalUserPrompt = isMaximoModel
-      ? userPrompt.replace(/!\[([^\]]*)\]\(https?:\/\/([^)]+)\)/g, '(image "$1" at $2)')
-      : userPrompt;
 
     const openai = await createOpenAIClient();
 
@@ -141,8 +132,8 @@ router.post("/generate-readme", async (req: Request, res: Response): Promise<voi
     const completionParams: ReadmeCompletionParams = {
       model: modelName,
       messages: [
-        { role: "system", content: finalSystemInstruction },
-        { role: "user", content: finalUserPrompt },
+        { role: "system", content: systemInstruction },
+        { role: "user", content: userPrompt },
       ],
       stream: true,
       ...(modelName.toLowerCase().includes("qwen") ? { enable_thinking: false } : {}),
@@ -226,7 +217,7 @@ router.post("/generate-readme", async (req: Request, res: Response): Promise<voi
     };
 
     const creditsExhaustedMessage =
-      "Dokugen has temporarily run out of AI credits. Donate to help bring it back online: https://myhappr.com/sub-pages/dokugen";
+      "Dokugen has temporarily run out of AI credits. Donate to help bring it back online: https://myhappr.com/samueltuoyo/dokugen";
 
     if (res.headersSent) {
       const message = isInsufficientBalance(error)
