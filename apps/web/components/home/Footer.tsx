@@ -57,7 +57,20 @@ export default function Footer() {
           </div>
         </div>
 
-        <p className="mt-12 border-t border-zinc-100 pt-6 text-sm text-zinc-400">&copy; 2026 Dokugen. All rights reserved.</p>
+        <div className="mt-12 flex flex-col gap-2 border-t border-zinc-100 pt-6 text-sm text-zinc-400 sm:flex-row sm:items-center sm:justify-between">
+          <p>&copy; 2026 Dokugen. All rights reserved.</p>
+          <p>
+            Powered by{" "}
+            <a
+              href="https://maximoai.co"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-zinc-600 transition-colors hover:text-zinc-950"
+            >
+              Maximo AI
+            </a>
+          </p>
+        </div>
       </Container>
     </footer>
   );

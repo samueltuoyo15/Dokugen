@@ -77,7 +77,7 @@ router.post("/generate-readme", async (req: Request, res: Response): Promise<voi
       return;
     }
 
-    const MAX_CODE_CHARS = 2_500_000; // ~2.5MB to safely stay under Vertex 10MB payload limit
+    const MAX_CODE_CHARS = 600_000; // ~150k tokens to bound per-request cost and latency
     if (fullCode && fullCode.length > MAX_CODE_CHARS) {
       logger.info(`Truncating fullCode from ${fullCode.length} to ${MAX_CODE_CHARS} chars`);
       fullCode = `${fullCode.substring(0, MAX_CODE_CHARS)}\n\n...[TRUNCATED FOR PAYLOAD SIZE]...`;
@@ -137,6 +137,7 @@ router.post("/generate-readme", async (req: Request, res: Response): Promise<voi
       ],
       stream: true,
       ...(modelName.toLowerCase().includes("qwen") ? { enable_thinking: false } : {}),
+      ...(modelName.toLowerCase().includes("maximo-atlas") ? { reasoning_effort: "low" } : {}),
     };
 
     const stream = await openai.chat.completions.create(completionParams, {

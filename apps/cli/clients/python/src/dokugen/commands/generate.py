@@ -301,6 +301,7 @@ def generate_readme_remote(project_type, project_files, project_dir, existing_re
 
         elapsed_str = utils.format_elapsed_time(start_time)
         console.print(f"\n[green]README.md created successfully in {elapsed_str}[/green]")
+        console.print("[dim]Powered by Maximo AI ([link=https://maximoai.co]https://maximoai.co[/link])[/dim]")
         console.print("[cyan]\nDokugen stays free thanks to donations. Help cover our AI costs: [/cyan]"
                       "[blue underline][link=https://myhappr.com/sub-pages/dokugen?utm_source=dokugen&utm_medium=cli&utm_campaign=readme_success]https://myhappr.com/sub-pages/dokugen[/link][/blue underline]"
                       "[dim] (Ctrl+Click or Cmd+Click to follow link)[/dim]")

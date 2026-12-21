@@ -18,7 +18,8 @@ export default function Hero({ starsCount }: HeroProps) {
       className="pt-16 pb-20"
     >
       <h1 className="text-3xl font-bold leading-[1.08] tracking-tight text-zinc-950 min-[400px]:text-4xl sm:text-5xl md:text-6xl">
-        Turn your <span className="sm:hidden">repos</span><span className="hidden sm:inline">repositories</span> into
+        Turn your <span className="sm:hidden">repos</span>
+        <span className="hidden sm:inline">repositories</span> into
         <span className="block text-violet-600">job-ready portfolio pieces</span>
       </h1>
 
@@ -45,6 +46,18 @@ export default function Hero({ starsCount }: HeroProps) {
           {starsCount ? <span className="font-mono text-xs text-zinc-500">{starsCount.toLocaleString()}</span> : null}
         </Link>
       </div>
+
+      <p className="mt-4 text-xs text-zinc-500">
+        AI inference powered by{" "}
+        <a
+          href="https://maximoai.co"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-zinc-900 underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-violet-600 hover:decoration-violet-400"
+        >
+          Maximo AI
+        </a>
+      </p>
 
       <GradientPanel variant="purple" className="mt-14 px-6 pt-10 md:px-12 md:pt-14">
         <TerminalWindow title="dokugen" className="rounded-b-none border-b-0">

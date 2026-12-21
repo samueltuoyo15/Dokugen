@@ -1,5 +1,7 @@
 # Dokugen: The Smart README Generator
 
+[![Powered by Maximo AI](https://img.shields.io/badge/Powered%20by-Maximo%20AI-09090B?style=flat-square)](https://maximoai.co)
+
 ![Demo GIF](./public/Demo.gif)
 
 ## Overview

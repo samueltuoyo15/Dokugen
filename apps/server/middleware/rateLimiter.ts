@@ -2,8 +2,8 @@ import type { Request } from "express";
 import rateLimit from "express-rate-limit";
 
 export const limiter = rateLimit({
-  windowMs: 10 * 60 * 1000,
-  max: 50,
+  windowMs: 15 * 60 * 1000,
+  max: 15,
   message: "Too many requests, try again later.",
   standardHeaders: true,
   legacyHeaders: false,

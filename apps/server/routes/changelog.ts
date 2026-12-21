@@ -92,6 +92,7 @@ router.post("/generate-changelog", async (req: Request, res: Response): Promise<
       model: modelName,
       messages: [{ role: "user", content: prompt }],
       max_tokens: 3000,
+      ...(modelName.toLowerCase().includes("maximo-atlas") ? { reasoning_effort: "low" as const } : {}),
     });
 
     const rawBlock = completion.choices[0]?.message?.content?.trim() || "";

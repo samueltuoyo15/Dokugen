@@ -122,6 +122,7 @@ router.post("/og-metadata", async (req: Request, res: Response): Promise<void> =
       ],
       response_format: { type: "json_object" },
       max_tokens: 800,
+      ...(model.toLowerCase().includes("maximo-atlas") ? { reasoning_effort: "low" as const } : {}),
     });
 
     const rawText = completion.choices[0]?.message?.content || "";

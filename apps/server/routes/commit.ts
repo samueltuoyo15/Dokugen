@@ -1,7 +1,7 @@
 import { type Request, type Response, Router } from "express";
 import { v4 as uuidv4 } from "uuid";
 import { extractCompletionMessage, sanitizeCommitMessage } from "../lib/commitMessage";
-import { createGeminiCommitClient } from "../lib/openaiClient";
+import { createGeminiCommitClient, createOpenAIClient, getModelName } from "../lib/openaiClient";
 import { trackUser } from "../lib/supabaseTracker";
 import { getVerifiedGitHubUser } from "../middleware/githubAuth";
 import logger from "../utils/logger";
@@ -38,8 +38,10 @@ router.post("/generate-commit", async (req: Request, res: Response): Promise<voi
     const verifiedUser = getVerifiedGitHubUser(res);
     trackUser({ ...userInfo, ...verifiedUser, id: userInfo?.id || uuidv4() }, "commit").catch(() => {});
 
-    const modelName = process.env.COMMIT_MODEL_NAME || "gemini-2.5-flash";
-    const openai = createGeminiCommitClient();
+    const configuredModel = process.env.COMMIT_MODEL_NAME || "gemini-2.5-flash";
+    const isMaximoModel = configuredModel.toLowerCase().includes("maximo");
+    const modelName = isMaximoModel ? getModelName(configuredModel) : configuredModel;
+    const openai = isMaximoModel ? await createOpenAIClient() : createGeminiCommitClient();
 
     const completion = await openai.chat.completions.create(
       {
@@ -55,8 +57,9 @@ router.post("/generate-commit", async (req: Request, res: Response): Promise<voi
             }\n\nRemember: Output ONLY the single commit message line, nothing else.`,
           },
         ],
-        max_tokens: 300,
+        max_tokens: isMaximoModel ? 500 : 300,
         temperature: 0.2,
+        ...(modelName.toLowerCase().includes("maximo-atlas") ? { reasoning_effort: "low" as const } : {}),
       },
       { timeout: 25_000, maxRetries: 0 },
     );

@@ -86,7 +86,8 @@ function openBrowser(url: string): void {
   }
 }
 
-const DONATION_URL = "https://myhappr.com/sub-pages/dokugen?utm_source=dokugen&utm_medium=cli&utm_campaign=donate_prompt";
+const DONATION_URL =
+  "https://myhappr.com/sub-pages/dokugen?utm_source=dokugen&utm_medium=cli&utm_campaign=donate_prompt";
 
 /** Prompts the user to donate and help fund Dokugen's AI API credits. */
 async function promptSupportDokugen(): Promise<void> {
@@ -346,6 +347,9 @@ export const generateReadme = async (
           spinner?.success({
             text: chalk.green(`\nREADME.md created successfully in ${timeString}`),
           });
+          console.log(
+            chalk.dim(`Powered by Maximo AI (${terminalLink("https://maximoai.co", "https://maximoai.co")})`),
+          );
           console.log(
             chalk.cyan("\nDokugen stays free thanks to donations. Help cover our AI costs: ") +
               chalk.blue.underline(
