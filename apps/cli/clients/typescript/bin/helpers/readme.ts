@@ -97,7 +97,9 @@ async function promptSupportDokugen(): Promise<void> {
     const username = rawUsername.replace(/\d+/g, "");
 
     const action = await select({
-      message: chalk.cyan(`Dokugen is free, but AI API costs are real. Donate to help keep it running, ${username}?`),
+      message: chalk.cyan(
+        `Hey ${username}, Dokugen is free, but AI API costs are real. No pressure at all, even the smallest amount helps!`,
+      ),
       options: [
         { value: "yes", label: "Donate to Dokugen (opens browser)" },
         { value: "no", label: "Maybe later" },

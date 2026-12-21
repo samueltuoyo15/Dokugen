@@ -145,7 +145,7 @@ def prompt_support_dokugen():
         username = re.sub(r'\d+', '', raw_username)
 
         answer = questionary.select(
-            f"Dokugen is free, but AI API costs are real. Donate to help keep it running, {username}?",
+            f"Hey {username}, Dokugen is free, but AI API costs are real. No pressure at all, even the smallest amount helps!",
             choices=[
                 questionary.Choice("Donate to Dokugen (opens browser)", value="yes"),
                 questionary.Choice("Maybe later", value="no")
