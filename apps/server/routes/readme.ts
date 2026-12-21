@@ -114,6 +114,15 @@ router.post("/generate-readme", async (req: Request, res: Response): Promise<voi
       throw new Error("Model name is missing");
     }
     const modelName = getModelName(configuredModelName);
+    const isMaximoModel = modelName.toLowerCase().includes("maximo");
+
+    // Maximo's multimodal parser auto-fetches ![alt](https://...) URLs in text prompts and fails with 415 on SVGs (e.g. shields.io).
+    const finalSystemInstruction = isMaximoModel
+      ? `${systemInstruction}\nWhen outputting Markdown badges or images, always use standard ![alt](https://...) syntax.`
+      : systemInstruction;
+    const finalUserPrompt = isMaximoModel
+      ? userPrompt.replace(/!\[([^\]]*)\]\(https?:\/\/([^)]+)\)/g, '(image "$1" at $2)')
+      : userPrompt;
 
     const openai = await createOpenAIClient();
 
@@ -132,8 +141,8 @@ router.post("/generate-readme", async (req: Request, res: Response): Promise<voi
     const completionParams: ReadmeCompletionParams = {
       model: modelName,
       messages: [
-        { role: "system", content: systemInstruction },
-        { role: "user", content: userPrompt },
+        { role: "system", content: finalSystemInstruction },
+        { role: "user", content: finalUserPrompt },
       ],
       stream: true,
       ...(modelName.toLowerCase().includes("qwen") ? { enable_thinking: false } : {}),
@@ -146,10 +155,14 @@ router.post("/generate-readme", async (req: Request, res: Response): Promise<voi
 
     let isFirstText = true;
     let initialBuffer = "";
+    let emittedChars = 0;
 
     for await (const chunk of stream) {
       if (clientDisconnected) break;
       const text = chunk.choices[0]?.delta?.content || "";
+      if ((chunk as { maximo_failed?: boolean }).maximo_failed === true) {
+        throw new Error(text || "The AI model failed to generate a response. Please try again.");
+      }
       if (!text) continue;
 
       if (isFirstText) {
@@ -157,16 +170,23 @@ router.post("/generate-readme", async (req: Request, res: Response): Promise<voi
         if (initialBuffer.length >= 20 || initialBuffer.includes("\n")) {
           initialBuffer = initialBuffer.replace(/^```(?:markdown)?\s*\n?/i, "");
           isFirstText = false;
+          emittedChars += initialBuffer.length;
           res.write(`data: ${JSON.stringify({ response: initialBuffer })}\n\n`);
         }
       } else {
+        emittedChars += text.length;
         res.write(`data: ${JSON.stringify({ response: text })}\n\n`);
       }
     }
 
     if (isFirstText && initialBuffer && !clientDisconnected) {
       initialBuffer = initialBuffer.replace(/^```(?:markdown)?\s*\n?/i, "");
+      emittedChars += initialBuffer.length;
       res.write(`data: ${JSON.stringify({ response: initialBuffer })}\n\n`);
+    }
+
+    if (!clientDisconnected && emittedChars === 0) {
+      throw new Error("The AI model returned an empty response. Please try again.");
     }
 
     if (!clientDisconnected) {
