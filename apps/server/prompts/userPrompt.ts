@@ -165,6 +165,7 @@ export function buildUserPrompt(
 
         - **Technologies Used**:
            - Display a table or grid of technologies with links.
+           - Only link a technology to its official homepage or exact official GitHub repository URL. If you are not 100% certain of a library's exact URL, write the technology name as plain text without a link instead of guessing.
 
         ${
           options.includeApiDocs === true
