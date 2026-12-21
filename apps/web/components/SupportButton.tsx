@@ -1,32 +1,27 @@
 import Script from "next/script";
 
+/** Custom Myhappr floating support trigger bound to the Dokugen subpage. */
 export default function SupportButton() {
   return (
     <>
-      {/* Custom button anywhere in your layouts or pages */}
       <button
         type="button"
         data-myhappr-username="samueltuoyo"
-        data-color="#FF5E5E"
-        data-text-color="#ffffff"
+        data-myhappr-subpage="dokugen"
+        data-color="#C4B4FF"
+        data-button-color="#C4B4FF"
+        data-text-color="#09090B"
         data-radius="9999px"
         data-text="Support Dokugen"
+        data-font="Plus Jakarta Sans"
         data-title="Support Dokugen"
-        data-theme="#7c3aedE"
-        style={{
-          backgroundColor: "#FF5E5E",
-          color: "#ededed",
-          borderRadius: "9999px",
-          padding: "12px 24px",
-          border: "none",
-          cursor: "pointer",
-          fontWeight: 700,
-        }}
+        data-theme="transparent"
+        data-card-bg="#09090b"
+        data-card-text="#FFFFFF"
+        className="inline-flex cursor-pointer items-center justify-center rounded-full border border-violet-300 bg-[#C4B4FF] px-6 py-3 text-sm font-bold text-[#09090B] transition-colors hover:bg-violet-300"
       >
         Support Dokugen
       </button>
-
-      {/* Load script once in your layout or page */}
       <Script src="https://myhappr.com/widget.js" strategy="afterInteractive" />
     </>
   );

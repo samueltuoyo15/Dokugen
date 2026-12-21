@@ -53,7 +53,7 @@ jobs:
           PXXL_PROJECT_ID: ${{ secrets.PXXL_PROJECT_ID }}
         if: env.PXXL_API_KEY != '' && env.PXXL_PROJECT_ID != ''
         run: |
-          curl --fail --silent --show-error --request POST \
+          curl --fail-with-body --silent --show-error --request POST \
             --url "https://server.pxxl.app/api/v3/projects/${PXXL_PROJECT_ID}/redeploy" \
             --header "Authorization: Bearer ${PXXL_API_KEY}" \
             --header "Accept: application/json"
