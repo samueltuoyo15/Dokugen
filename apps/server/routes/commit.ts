@@ -59,7 +59,7 @@ router.post("/generate-commit", async (req: Request, res: Response): Promise<voi
         ],
         max_tokens: isMaximoModel ? 500 : 300,
         temperature: 0.2,
-        ...(modelName.toLowerCase().includes("maximo-atlas") ? { reasoning_effort: "low" as const } : {}),
+        ...(modelName.toLowerCase().includes("maximo-atlas") ? { reasoning_effort: "none" as const } : {}),
       },
       { timeout: 25_000, maxRetries: 0 },
     );

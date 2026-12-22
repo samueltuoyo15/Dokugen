@@ -137,7 +137,7 @@ router.post("/generate-readme", async (req: Request, res: Response): Promise<voi
       ],
       stream: true,
       ...(modelName.toLowerCase().includes("qwen") ? { enable_thinking: false } : {}),
-      ...(modelName.toLowerCase().includes("maximo-atlas") ? { reasoning_effort: "low" } : {}),
+      ...(modelName.toLowerCase().includes("maximo-atlas") ? { reasoning_effort: "medium" } : {}),
     };
 
     const stream = await openai.chat.completions.create(completionParams, {
